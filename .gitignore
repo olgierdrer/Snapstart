@@ -1,0 +1,12 @@
+# Prywatne ustawienia i logi - nigdy nie wysyłać
+config*.json
+config.json.tmp
+log.txt
+stara_wersja/
+
+# Pliki tymczasowe
+build/
+__pycache__/
+
+# Instalator trafia do Releases, nie do kodu
+paczka/

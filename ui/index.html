@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>SnapStart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar pywebview-drag-region">
+  <b>SnapStart</b>
+  <span id="status" role="status"></span>
+  <button data-do="clear" class="text" title="Zamyka wszystkie otwarte okna">Wyczyść panel roboczy</button>
+  <button data-do="capture-open" class="text">Zapisz układ okien</button>
+  <button data-do="settings" class="text">Ustawienia</button>
+  <button data-do="minimize" class="win" aria-label="Minimalizuj"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></button>
+  <button data-do="close" class="win x" aria-label="Zamknij"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button>
+</header>
+
+<main id="modes"></main>
+<section id="stage" hidden></section>
+<section id="settings" inert></section>
+<dialog id="capture"></dialog>
+
+<div id="tour" hidden><div class="spot"></div><div class="card" role="dialog" aria-live="polite"></div></div>
+
+<script src="app.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>
