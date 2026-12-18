@@ -4,7 +4,7 @@ Jedno kliknięcie otwiera aplikacje i strony, których potrzebujesz, i od razu u
 
 ## [⬇ Pobierz instalator](../../releases/latest/download/SnapStart-Setup.exe)
 
-Działa na Windows 11. Nie wymaga uprawnień administratora ani instalowania niczego więcej.
+Działa na Windows 11, interfejs jest po polsku. Nie wymaga uprawnień administratora ani instalowania niczego więcej.
 
 ![Pierwszy krok przewodnika](obrazy/przewodnik.png)
 
