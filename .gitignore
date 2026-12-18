@@ -9,4 +9,4 @@ build/
 __pycache__/
 
 # Instalator trafia do Releases, nie do kodu
-paczka/
+package/

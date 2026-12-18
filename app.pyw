@@ -5,6 +5,7 @@ import os
 import queue
 import sys
 import threading
+import uuid
 from pathlib import Path
 
 import core
@@ -18,6 +19,7 @@ COLORS = ["#f5b800", "#2d6bff", "#00a79d", "#ff5436", "#7b3ff2", "#ece4d4", "#ff
 ICONS = {"📚": "book", "💼": "case", "💻": "code", "🎬": "film", "🎮": "pad"}
 APP_FIELDS = {"name", "monitor", "zone", "profile", "urls"}
 OPTIONS = {"close_previous", "tray"}
+TASK_LIMITS = {"title": 120, "desc": 2000}
 log = logging.getLogger("snapstart")
 
 
@@ -43,7 +45,7 @@ class Api:
         with self._lock:
             modes = [{
                 "name": m["name"], "games": bool(m.get("games")), "starter": bool(m.get("starter")),
-                "apps": m["apps"],
+                "apps": m["apps"], "todo": bool(m.get("todo")), "tasks": m.get("tasks", []),
                 "color": m.get("color") or COLORS[i % len(COLORS)],
                 "icon": m.get("icon_id") or ICONS.get(m.get("icon"), "star"),
             } for i, m in enumerate(self._cfg["modes"])]
@@ -165,8 +167,8 @@ class Api:
             mode = self._cfg["modes"][index]
             if str(patch.get("name", "x")).strip():
                 mode.update({k: str(v).strip() for k, v in patch.items() if k in {"name", "color", "icon_id"}})
-            if "games" in patch:
-                mode["games"] = bool(patch["games"])
+            for key in {"games", "todo"} & set(patch):
+                mode[key] = bool(patch[key])
             return self._save()
 
     def add_mode(self):
@@ -180,6 +182,38 @@ class Api:
         with self._lock:
             del self._cfg["modes"][index]
             return self._save()
+
+    # Zadania mają własne id, więc zapis trafia w dobre miejsce także po usunięciu innego trybu.
+
+    def add_task(self, index, title, desc=""):
+        with self._lock:
+            tasks = self._cfg["modes"][index].setdefault("tasks", [])
+            title = str(title).strip()[:TASK_LIMITS["title"]]
+            if title:
+                tasks.append({"id": uuid.uuid4().hex, "title": title,
+                              "desc": str(desc).strip()[:TASK_LIMITS["desc"]], "done": False})
+                core.save_config(self._cfg)
+            return [dict(t) for t in tasks]
+
+    def save_task(self, task_id, patch):
+        with self._lock:
+            task = next((t for m in self._cfg["modes"] for t in m.get("tasks", []) if t["id"] == task_id), None)
+            if not task:
+                return
+            if "done" in patch:
+                task["done"] = bool(patch["done"])
+            if str(patch.get("title", "")).strip():
+                task["title"] = str(patch["title"]).strip()[:TASK_LIMITS["title"]]
+            if "desc" in patch:
+                task["desc"] = str(patch["desc"]).strip()[:TASK_LIMITS["desc"]]
+            core.save_config(self._cfg)
+
+    def remove_tasks(self, ids):
+        with self._lock:
+            for mode in self._cfg["modes"]:
+                if "tasks" in mode:
+                    mode["tasks"] = [t for t in mode["tasks"] if t["id"] not in ids]
+            core.save_config(self._cfg)
 
     def save_app(self, index, number, patch):
         with self._lock:

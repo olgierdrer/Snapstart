@@ -28,11 +28,13 @@ function paint(hex) {
 // ---------- ekran główny
 function home(animate) {
   $("#modes").innerHTML = S.modes.map((m, i) => `
-    <button class="mode" data-do="mode" data-i="${i}" style="${paint(m.color)};--i:${i}${animate ? "" : ";animation:none"}">
+    <div class="mode" data-i="${i}" style="${paint(m.color)};--i:${i}${animate ? "" : ";animation:none"}">
+      <button class="hit" data-do="mode" data-i="${i}" aria-label="${esc(m.name)}"></button>
       ${icon(m.icon)}<h2>${esc(m.name)}</h2>
       <ul>${(m.games ? ["Wybór gry"] : []).concat(m.apps.map(a => a.urls?.length ? `${a.name}, strony: ${a.urls.length}` : a.name))
         .map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    </button>`).join("");
+      ${m.todo ? `<button class="badge" data-do="todo" data-i="${i}" title="Pokaż zadania bez włączania trybu">${TICK}<span>${todoLabel(m.tasks)}</span></button>` : ""}
+    </div>`).join("");
 }
 
 function openStage(index, html) {
@@ -51,6 +53,7 @@ function openStage(index, html) {
 }
 
 function closeStage() {
+  if (stage.contains(document.activeElement)) document.activeElement.blur();  // zapisuje wpisywane pole
   stage.classList.remove("open", "busy");
   gameList = null;
   timer = setTimeout(() => { stage.hidden = true; stage.innerHTML = ""; }, 520);
@@ -59,12 +62,13 @@ function closeStage() {
 function runView({ index, name, apps }) {
   closeSettings();
   gameList = null;
-  openStage(index, `${icon(S.modes[index].icon)}<div class="in">
+  openStage(index, `${icon(S.modes[index].icon)}<div class="in" data-todo>
     <h1>${esc(name)}</h1>
     <ul class="apps" style="--i:1">${apps.map(a => `<li>${MARK}<span>${esc(a)}</span> <small></small></li>`).join("")}</ul>
     <p class="note" style="--i:2" role="status"></p>
     <div class="row" style="--i:3"><button class="btn" data-do="close">Schowaj okno</button>
       <button class="btn quiet" data-do="back">Wróć do trybów</button></div></div>`);
+  syncTodo();
   stage.classList.add("busy");
 }
 
@@ -94,6 +98,7 @@ function covers() {
 function openSettings() { drawSettings(); settings.classList.add("open"); settings.inert = false; }
 function closeSettings() {
   if (settings.contains(document.activeElement)) document.activeElement.blur();  // zapisuje wpisywane pole
+  if (settings.classList.contains("open")) syncTodo();
   settings.classList.remove("open");
   settings.inert = true;
 }
@@ -119,8 +124,11 @@ function modePane(m) {
   return `<div class="row"><input class="field name" data-set="mode-name" maxlength="40" aria-label="Nazwa trybu" value="${esc(m.name)}">
       ${S.colors.map(c => `<button class="sw" data-do="color" data-c="${c}" style="--c:${c}" ${press(c === m.color)} aria-label="Kolor ${c}"></button>`).join("")}</div>
     <div class="row" style="gap:4px">${Object.keys(ICONS).map(k => `<button class="ic" data-do="icon" data-k="${k}" ${press(k === m.icon)} aria-label="Ikona ${k}">${icon(k)}</button>`).join("")}</div>
-    <label class="switch slim"><span>Tryb gier<small>Po kliknięciu pyta o grę i przed nią zamyka niepotrzebne programy.</small></span>
+    <div class="pair"><label class="switch slim"><span>Tryb gier<small>Po kliknięciu pyta o grę i przed nią zamyka niepotrzebne programy.</small></span>
       <input type="checkbox" role="switch" data-set="mode-games" ${m.games ? "checked" : ""}></label>
+    <label class="switch slim"><span>Lista zadań<small>Osobna lista rzeczy do zrobienia w tym trybie.</small></span>
+      <input type="checkbox" role="switch" data-set="mode-todo" ${m.todo ? "checked" : ""}></label></div>
+    ${m.todo ? todoPanel(tab) : ""}
     <div class="desk"><div><div id="map"></div>
       <p class="hint">Przeciągnij aplikację w wybrane miejsce monitora.</p></div>
       <div class="props">${m.apps[sel] ? props(m.apps[sel]) : '<p class="hint">Ten tryb nie ma jeszcze aplikacji.</p>'}</div></div>
@@ -270,6 +278,7 @@ const DO = {
   "add-mode": async () => { const s = await api.add_mode(); tab = s.modes.length - 1; sel = 0; redraw(s); $(".name").select(); },
   "delete-mode": async (d, el) => {
     if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = "Na pewno usunąć?"; return; }
+    if (!stage.hidden) closeStage();  // numery trybów się przesuną
     const s = await api.delete_mode(tab); tab = Math.min(tab, s.modes.length - 1); sel = 0; redraw(s);
   },
   "remove-app": async () => redraw(await api.remove_app(tab, sel)),
@@ -305,6 +314,7 @@ document.addEventListener("change", async e => {
   if (!key) return;
   if (key === "option") S = await api.set_option(e.target.dataset.k, e.target.checked);
   else if (key === "mode-games") redraw(await api.save_mode(tab, { games: e.target.checked }));
+  else if (key === "mode-todo") { redraw(await api.save_mode(tab, { todo: e.target.checked })); revealTodo(); }
   else if (key === "mode-name") redraw(await api.save_mode(tab, { name: v }));
   else {
     // Zakładkę i aplikację zapamiętujemy od razu: kliknięcie innej zmienia je, zanim zapis się skończy.

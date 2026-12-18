@@ -28,20 +28,25 @@ h1, h2 { font-family: var(--title); font-weight: 600; line-height: 1.05; margin:
 .win:hover { background: var(--line); } .win.x:hover { background: #d3222a; color: #fff; }
 
 /* panele trybów */
-#modes { flex: 1; display: flex; min-height: 0; overflow-x: auto; overflow-y: hidden; }
+#modes { isolation: isolate; flex: 1; display: flex; min-height: 0; overflow-x: auto; overflow-y: hidden; }
 .mode { flex: 1 1 0; min-width: 128px; position: relative; overflow: hidden; text-align: left; padding: 26px 20px;
   background: var(--c); color: var(--on); display: flex; flex-direction: column;
   transition: flex-grow .5s var(--ease); animation: rise .6s var(--ease) backwards; animation-delay: calc(var(--i) * 55ms); }
-.mode:hover, .mode:focus-visible { flex-grow: 1.75; }
+.mode:hover, .mode:has(:focus-visible) { flex-grow: 1.75; }
 .mode h2 { font-size: 27px; font-stretch: 80%; white-space: nowrap; position: relative; transition: transform .5s var(--ease); transform-origin: left top; }
-.mode:hover h2, .mode:focus-visible h2 { transform: scale(1.22); }
+.mode:hover h2, .mode:has(:focus-visible) h2 { transform: scale(1.22); }
 .mode ul { list-style: none; margin: 16px 0 0; padding: 0; position: relative; opacity: 0; transform: translateY(10px);
   transition: opacity .25s, transform .4s var(--ease); white-space: nowrap; font-size: 15px; }
-.mode:hover ul, .mode:focus-visible ul { opacity: 1; transform: none; transition-delay: .1s; }
+.mode:hover ul, .mode:has(:focus-visible) ul { opacity: 1; transform: none; transition-delay: .1s; }
 .mode > svg { position: absolute; width: 270px; height: 270px; right: -84px; bottom: -34px; color: var(--shade);
   transition: transform .6s var(--ease); }
-.mode:hover > svg, .mode:focus-visible > svg { transform: translateX(-70px) rotate(-5deg) scale(1.05); }
+.mode:hover > svg, .mode:has(:focus-visible) > svg { transform: translateX(-70px) rotate(-5deg) scale(1.05); }
 .mode:active > svg { transform: translateX(-70px) scale(.97); }
+.hit { position: absolute; inset: 0; width: 100%; z-index: 1; }
+.badge { position: absolute; left: 14px; bottom: 18px; z-index: 2; max-width: calc(100% - 28px); height: 34px; padding: 0 12px 0 9px; border-radius: 17px;
+  display: flex; align-items: center; gap: 7px; background: var(--on); color: var(--c); font-size: 14px; font-weight: 600; white-space: nowrap; transition: transform .3s var(--ease); }
+.badge:hover { transform: translateY(-3px); } .badge span { overflow: hidden; text-overflow: ellipsis; }
+.badge svg { width: 16px; height: 16px; flex: none; }
 @keyframes rise { from { transform: translateY(100%); } }
 
 /* pełny ekran trybu */
@@ -134,6 +139,50 @@ input.name { font: 600 24px var(--title); width: 250px; height: 46px; }
 
 .switch.slim { padding: 0 0 4px; border: 0; max-width: 520px; }
 #cleanup [aria-pressed=true] { background: #2d6bff; color: #fff; }
+
+/* lista zadań: ten sam ciemny panel na ekranie trybu i w ustawieniach */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+.in.with-todo { padding-right: calc(42% + 74px); }
+.with-todo h1 { overflow-wrap: anywhere; }
+.with-todo .apps { overflow-y: auto; }
+.todo { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); border-radius: 12px; padding: 22px 14px 14px; }
+.in > .todo { position: absolute; right: 44px; top: 34px; bottom: 34px; width: 42%; box-shadow: 0 18px 40px #0004; }
+.pane .todo { border: 1px solid var(--line); } .pane .tasks { max-height: 250px; }
+.todo header { display: flex; align-items: baseline; gap: 12px; padding: 0 8px; min-height: 28px; }
+.todo header h2 { font-size: 25px; } .todo .count { flex: 1; color: var(--dim); font-size: 14px; }
+.link { padding: 4px 8px; border-radius: 6px; color: var(--dim); font-size: 14px; transition: background .2s, color .2s; }
+.link:hover { background: var(--line); color: var(--ink); } .link[data-sure] { background: #b3202a; color: #fff; }
+.todo .meter { height: 4px; border-radius: 2px; background: var(--line); margin: 12px 8px 10px; overflow: hidden; flex: none; }
+.todo .meter i { display: block; height: 100%; border-radius: 2px; background: var(--c); transform-origin: left; transition: transform .5s var(--ease); }
+.tasks { list-style: none; margin: 0; padding: 0; flex: 1; overflow: hidden auto; min-height: 0; }
+.task { border-radius: 8px; transition: background .2s; } .task:hover, .task[data-open] { background: var(--raise); }
+.line { display: flex; align-items: flex-start; }
+.check { flex: none; width: 40px; height: 44px; padding: 11px 9px; }
+.check svg { display: block; width: 22px; height: 22px; fill: none; stroke: var(--on); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.check rect { stroke: var(--dim); stroke-width: 2; transition: fill .25s, stroke .25s, transform .3s var(--ease); transform-origin: center; }
+.check:hover rect { stroke: var(--ink); } .check:active rect { transform: scale(.85); }
+.check path { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .3s var(--ease); }
+[aria-checked=true] rect { fill: var(--c); stroke: var(--c) !important; } [aria-checked=true] path { stroke-dashoffset: 0; }
+.title { flex: 1; display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 11px 12px 11px 4px; text-align: left; }
+.title > span { flex: 1; overflow-wrap: anywhere; }
+.title em { font-style: normal; background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat; transition: background-size .35s var(--ease), color .3s; }
+[data-done] .title em { background-size: 100% 1.5px; color: var(--dim); }
+.title svg { width: 14px; height: 14px; margin-top: 4px; flex: none; fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+[data-open] .title svg { transform: rotate(180deg); }
+input.rename { flex: 1; height: 34px; margin: 5px 10px 5px -8px; padding: 0 11px; background: var(--bg); }
+.more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s var(--ease), opacity .25s; }
+[data-open] .more { grid-template-rows: 1fr; opacity: 1; }
+.more > div { overflow: hidden; padding: 0 10px 0 32px; }
+.todo textarea { display: block; width: 100%; height: auto; field-sizing: content; min-height: 40px; max-height: 170px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; padding: 8px 11px; }
+.more textarea { background: none; border-color: transparent; } .more textarea:hover { border-color: var(--line); } .more textarea:focus { background: var(--bg); border-color: var(--dim); }
+.more .row { padding: 4px 0 10px 3px; gap: 4px; }
+.todo .empty { padding: 14px 8px; }
+.add { padding: 10px 8px 0; flex: none; } .add .row { flex-wrap: nowrap; } .add input { flex: 1; height: 42px; }
+.add .plus { width: 42px; height: 42px; flex: none; padding: 13px; border-radius: 8px; background: var(--c); color: var(--on); transition: transform .2s var(--ease); }
+.add .plus:hover { transform: translateY(-2px); } .add .plus:active { transform: none; }
+.add .plus svg { display: block; width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.extra { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s var(--ease), opacity .25s; }
+.add[data-on] .extra { grid-template-rows: 1fr; opacity: 1; } .extra > div { overflow: hidden; } .extra textarea { margin-top: 8px; max-height: 110px; }
 
 /* przewodnik */
 #tour { position: fixed; inset: 0; z-index: 20; pointer-events: none; }

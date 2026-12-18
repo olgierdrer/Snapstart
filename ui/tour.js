@@ -38,6 +38,7 @@ function go(n) {
   if (n >= steps.length) return endTour();
   const s = steps[n];
   s.before?.();
+  if (s.at) $(s.at)?.scrollIntoView({ block: "nearest" });
   $(".card").innerHTML = `<i style="width:${Math.round((n + 1) / steps.length * 100)}%"></i><h2>${s.title}</h2><p>${s.text}</p>
     <div class="row"><button class="skip" data-do="tour-end">Zakończ przewodnik</button>
     <button class="btn" data-do="tour-next">${s.on ? "Pomiń krok" : s.next || "Dalej"}</button></div>`;

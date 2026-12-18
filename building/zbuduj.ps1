@@ -1,4 +1,4 @@
-﻿# Buduje paczka\SnapStart-Setup.exe. Wymaga: pip install pyinstaller pywebview pystray pillow oraz Inno Setup 6.
+﻿# Buduje package\SnapStart-Setup.exe. Wymaga: pip install pyinstaller pywebview pystray pillow oraz Inno Setup 6.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $py = "$env:LOCALAPPDATA\Python\pythoncore-3.14-64\python.exe"
@@ -15,8 +15,8 @@ try {
         --icon "$root\ui\icon.ico" --add-data "$root\ui;ui" --hidden-import pystray._win32 --exclude-module tkinter `
         --distpath build\dist --workpath build\work --specpath build
     if ($LASTEXITCODE) { throw "PyInstaller: kod $LASTEXITCODE" }
-    & $iscc /Qp budowanie\instalator.iss
+    & $iscc /Qp building\instalator.iss
     if ($LASTEXITCODE) { throw "Inno Setup: kod $LASTEXITCODE" }
-    $plik = Get-Item paczka\SnapStart-Setup.exe
+    $plik = Get-Item package\SnapStart-Setup.exe
     "Gotowe: $($plik.FullName) ({0:N1} MB)" -f ($plik.Length / 1MB)
 } finally { Pop-Location }

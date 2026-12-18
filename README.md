@@ -29,6 +29,7 @@ Od teraz kliknięcie trybu otworzy to samo w tych samych miejscach.
 W **Ustawieniach** możesz też:
 
 - przeciągać aplikacje po miniaturze swoich monitorów,
+- włączyć **Listę zadań**: każdy tryb ma własną, z opisami i odhaczaniem,
 - wpisać strony do otwarcia i wybrać profil przeglądarki (Chrome, Edge, Brave),
 - włączyć **Tryb gier**, który pyta o grę, zamyka niepotrzebne programy i otwiera launcher tej gry.
 
@@ -57,4 +58,4 @@ pip install pywebview pystray pillow
 pythonw app.pyw
 ```
 
-Instalator buduje skrypt `budowanie/zbuduj.ps1` (wymaga też PyInstallera i Inno Setup 6).
+Instalator buduje skrypt `building/zbuduj.ps1` (wymaga też PyInstallera i Inno Setup 6).
